@@ -1,0 +1,117 @@
+<section class="page-head">
+  <div>
+    <p class="crumb">Properties / {{ isEditMode ? 'Edit property' : 'New property' }}</p>
+    <h2 class="page-title">{{ isEditMode ? 'Edit Property' : 'New Property' }}</h2>
+    <p class="page-subtitle">Properties are indexed by the AI agent and surfaced to WhatsApp leads automatically.</p>
+  </div>
+</section>
+
+<mat-card class="page-card form-section">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid form-grid-3">
+    <mat-form-field>
+      <mat-label>id</mat-label>
+      <input matInput formControlName="id" placeholder="OM-BUY-001" />
+    </mat-form-field>
+
+    <mat-form-field class="span-2">
+      <mat-label>title</mat-label>
+      <input matInput formControlName="title" placeholder="Appartement Al Mouj" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>city</mat-label>
+      <input matInput formControlName="city" placeholder="Muscat" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>area</mat-label>
+      <input matInput formControlName="area" placeholder="Al Mouj" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>purpose</mat-label>
+      <mat-select formControlName="purpose">
+        <mat-option value="buy">buy</mat-option>
+        <mat-option value="rent">rent</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>property_type</mat-label>
+      <mat-select formControlName="property_type">
+        <mat-option value="apartment">apartment</mat-option>
+        <mat-option value="villa">villa</mat-option>
+        <mat-option value="studio">studio</mat-option>
+        <mat-option value="townhouse">townhouse</mat-option>
+        <mat-option value="office">office</mat-option>
+        <mat-option value="land">land</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>price_omr</mat-label>
+      <input matInput type="number" formControlName="price_omr" placeholder="95000" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>bedrooms</mat-label>
+      <input matInput type="number" formControlName="bedrooms" placeholder="2" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>foreign_allowed</mat-label>
+      <mat-select formControlName="foreign_allowed">
+        <mat-option [value]="true">true</mat-option>
+        <mat-option [value]="false">false</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>project_type</mat-label>
+      <input matInput formControlName="project_type" placeholder="Freehold" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>developer</mat-label>
+      <input matInput formControlName="developer" placeholder="Developer name" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>is_active</mat-label>
+      <mat-select formControlName="is_active">
+        <mat-option [value]="true">true</mat-option>
+        <mat-option [value]="false">false</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="span-3">
+      <mat-label>description</mat-label>
+      <textarea matInput rows="3" formControlName="description" placeholder="Vue mer"></textarea>
+    </mat-form-field>
+
+    <mat-form-field class="span-3">
+      <mat-label>amenities</mat-label>
+      <input matInput formControlName="amenities" placeholder="Pool, Gym" />
+    </mat-form-field>
+
+    <mat-form-field class="span-3">
+      <mat-label>link</mat-label>
+      <input matInput formControlName="link" placeholder="https://..." />
+    </mat-form-field>
+
+    <mat-form-field class="span-3">
+      <mat-label>image_url</mat-label>
+      <input matInput formControlName="image_url" placeholder="https://..." />
+    </mat-form-field>
+
+    <mat-form-field class="span-3">
+      <mat-label>image_urls (comma separated)</mat-label>
+      <textarea matInput rows="2" formControlName="image_urls" placeholder="https://img1.jpg, https://img2.jpg"></textarea>
+    </mat-form-field>
+
+    <div class="form-actions span-3">
+      <button mat-stroked-button type="button" routerLink="/properties">Cancel</button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Save</button>
+    </div>
+  </form>
+</mat-card>

@@ -1,0 +1,76 @@
+<section class="page-head">
+  <div>
+    <p class="breadcrumb">Neighborhoods / {{ isEditMode ? 'Edit' : 'New' }}</p>
+    <h2 class="page-title">{{ isEditMode ? 'Edit Neighborhood' : 'New Neighborhood' }}</h2>
+    <p class="page-subtitle">This data is indexed by the AI agent and surfaced when leads ask about this area on WhatsApp.</p>
+  </div>
+  <button mat-stroked-button routerLink="/neighborhoods">← Back</button>
+</section>
+
+<mat-card class="page-card">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-section-label">Location</div>
+
+    <mat-form-field>
+      <mat-label>Area name</mat-label>
+      <input matInput formControlName="area" placeholder="Al Mouj" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>City</mat-label>
+      <input matInput formControlName="city" placeholder="Muscat" />
+    </mat-form-field>
+
+    <mat-form-field class="w-100 full-width-field">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" formControlName="description" placeholder="Overview of the area, character and appeal…"></textarea>
+    </mat-form-field>
+
+    <div class="form-section-label">Lifestyle & Amenities</div>
+
+    <mat-form-field>
+      <mat-label>Lifestyle</mat-label>
+      <input matInput formControlName="lifestyle" placeholder="Urban, family-friendly, coastal…" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Amenities</mat-label>
+      <input matInput formControlName="amenities" placeholder="Malls, restaurants, gyms…" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Schools</mat-label>
+      <input matInput formControlName="schools" placeholder="International, private schools…" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Transport</mat-label>
+      <input matInput formControlName="transport" placeholder="Main roads, bus routes…" />
+    </mat-form-field>
+
+    <div class="form-section-label">Real Estate Data</div>
+
+    <mat-form-field>
+      <mat-label>Price range (OMR)</mat-label>
+      <input matInput formControlName="price_range_omr" placeholder="Sale: 80k–200k | Rent: 350–800/mo" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Foreign zones</mat-label>
+      <input matInput formControlName="foreign_zones" placeholder="ITC / freehold eligibility…" />
+    </mat-form-field>
+
+    <mat-form-field class="w-100 full-width-field">
+      <mat-label>Developer projects</mat-label>
+      <textarea matInput rows="2" formControlName="developer_projects" placeholder="Key projects, developers, landmarks…"></textarea>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-stroked-button type="button" routerLink="/neighborhoods">Cancel</button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+        {{ isEditMode ? 'Save changes' : 'Add neighborhood' }}
+      </button>
+    </div>
+  </form>
+</mat-card>

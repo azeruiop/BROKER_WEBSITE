@@ -1,0 +1,190 @@
+<section class="page-head">
+  <div>
+    <h2 class="page-title">Neighborhoods</h2>
+    <p class="page-subtitle">
+      Location knowledge base · used by the AI agent to answer lifestyle, price and area questions on WhatsApp
+    </p>
+  </div>
+  <button mat-flat-button color="primary" routerLink="/neighborhoods/new">
+    <lucide-icon [img]="icons.add" [size]="15"></lucide-icon>
+    Add neighborhood
+  </button>
+</section>
+
+<section class="split-layout">
+
+  <!-- ── List pane ── -->
+  <mat-card class="page-card list-pane">
+    <mat-form-field appearance="outline" class="w-100 search-field">
+      <mat-label>Search neighborhoods</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Al Mouj, Bosher…" />
+      <lucide-icon matSuffix [img]="icons.search" [size]="15"></lucide-icon>
+    </mat-form-field>
+
+    <div class="list-meta">
+      <span class="list-count-badge">{{ filteredNeighborhoods.length }} areas</span>
+      <span class="list-hint">Indexed by AI agent</span>
+    </div>
+
+    <div *ngIf="filteredNeighborhoods.length === 0" class="empty-list">
+      <lucide-icon [img]="icons.emptyNeighborhood" [size]="20"></lucide-icon>
+      <p>No neighborhoods found.</p>
+    </div>
+
+    <button
+      type="button"
+      *ngFor="let neighborhood of filteredNeighborhoods"
+      class="neighborhood-item"
+      [class.selected]="selectedNeighborhood?.area === neighborhood.area"
+      (click)="selectNeighborhood(neighborhood)"
+    >
+      <div class="neighborhood-item-inner">
+        <div class="area-avatar" [style.background]="getAreaColor(neighborhood.area)">
+          {{ getAreaInitial(neighborhood.area) }}
+        </div>
+        <div class="area-info">
+          <div class="area-head">
+            <strong class="area-name">{{ neighborhood.area }}</strong>
+            <span class="status-badge" [ngClass]="neighborhood.is_active ? 'status-won' : 'status-lost'">
+              {{ neighborhood.is_active ? 'Active' : 'Off' }}
+            </span>
+          </div>
+          <p class="area-city">
+            <lucide-icon [img]="icons.location" [size]="11"></lucide-icon>
+            {{ neighborhood.city || 'Muscat' }}
+          </p>
+          <p class="area-price" *ngIf="neighborhood.price_range_omr">{{ neighborhood.price_range_omr }}</p>
+        </div>
+      </div>
+    </button>
+  </mat-card>
+
+  <!-- ── Detail pane ── -->
+  <div class="detail-pane" *ngIf="selectedNeighborhood as neighborhood; else noNeighborhood">
+
+    <!-- Hero header -->
+    <div class="detail-hero page-card">
+      <div class="hero-left">
+        <div class="hero-avatar" [style.background]="getAreaColor(neighborhood.area)">
+          {{ getAreaInitial(neighborhood.area) }}
+        </div>
+        <div class="hero-text">
+          <div class="hero-name-row">
+            <h3 class="hero-name">{{ neighborhood.area }}</h3>
+            <span class="status-badge" [ngClass]="neighborhood.is_active ? 'status-won' : 'status-lost'">
+              {{ neighborhood.is_active ? 'Active' : 'Hidden' }}
+            </span>
+          </div>
+          <p class="hero-meta">
+            <lucide-icon [img]="icons.location" [size]="13"></lucide-icon>
+            {{ neighborhood.city || 'Muscat' }}
+          </p>
+          <div class="hero-badges">
+            <span class="agent-source-badge">
+              <lucide-icon [img]="icons.ai" [size]="11"></lucide-icon>
+              In AI Knowledge Base
+            </span>
+            <span class="price-badge" *ngIf="neighborhood.price_range_omr">
+              <lucide-icon [img]="icons.price" [size]="11"></lucide-icon>
+              {{ neighborhood.price_range_omr }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button mat-flat-button color="primary" [routerLink]="['/neighborhoods', neighborhood.area, 'edit']">
+          <lucide-icon [img]="icons.edit" [size]="14"></lucide-icon>
+          Edit
+        </button>
+        <button mat-icon-button color="warn" (click)="onDelete(neighborhood)" aria-label="Delete neighborhood">
+          <lucide-icon [img]="icons.delete" [size]="16"></lucide-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Description - full width -->
+    <div class="description-card page-card" *ngIf="neighborhood.description">
+      <h4 class="info-label">
+        <lucide-icon [img]="icons.location" [size]="13"></lucide-icon>
+        Overview
+      </h4>
+      <p class="description-text">{{ neighborhood.description }}</p>
+    </div>
+
+    <!-- Info grid -->
+    <div class="info-grid">
+      <div class="info-card" *ngIf="neighborhood.lifestyle">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-purple"><lucide-icon [img]="icons.lifestyle" [size]="12"></lucide-icon></span>
+          Lifestyle
+        </h4>
+        <p>{{ neighborhood.lifestyle }}</p>
+      </div>
+
+      <div class="info-card" *ngIf="neighborhood.amenities">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-blue"><lucide-icon [img]="icons.amenities" [size]="12"></lucide-icon></span>
+          Amenities
+        </h4>
+        <p>{{ neighborhood.amenities }}</p>
+      </div>
+
+      <div class="info-card" *ngIf="neighborhood.schools">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-green"><lucide-icon [img]="icons.schools" [size]="12"></lucide-icon></span>
+          Schools
+        </h4>
+        <p>{{ neighborhood.schools }}</p>
+      </div>
+
+      <div class="info-card" *ngIf="neighborhood.transport">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-orange"><lucide-icon [img]="icons.transport" [size]="12"></lucide-icon></span>
+          Transport
+        </h4>
+        <p>{{ neighborhood.transport }}</p>
+      </div>
+
+      <div class="info-card" *ngIf="neighborhood.foreign_zones">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-teal"><lucide-icon [img]="icons.foreign" [size]="12"></lucide-icon></span>
+          Foreign Zones
+        </h4>
+        <p>{{ neighborhood.foreign_zones }}</p>
+      </div>
+
+      <div class="info-card" *ngIf="neighborhood.developer_projects">
+        <h4 class="info-label">
+          <span class="info-icon info-icon-indigo"><lucide-icon [img]="icons.developer" [size]="12"></lucide-icon></span>
+          Developer Projects
+        </h4>
+        <p>{{ neighborhood.developer_projects }}</p>
+      </div>
+    </div>
+
+    <!-- AI context banner -->
+    <div class="ai-context-card">
+      <div class="ai-context-icon">
+        <lucide-icon [img]="icons.aiContext" [size]="16"></lucide-icon>
+      </div>
+      <div class="ai-context-content">
+        <strong>Used by AI Agent</strong>
+        <p>
+          When a WhatsApp lead asks about <strong>{{ neighborhood.area }}</strong>,
+          the AI agent uses this knowledge base to provide accurate information about
+          lifestyle, pricing, schools, transport and foreign ownership options.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<ng-template #noNeighborhood>
+  <mat-card class="page-card empty-panel">
+    <lucide-icon [img]="icons.emptyNeighborhood" [size]="28"></lucide-icon>
+    <h4>Select a neighborhood</h4>
+    <p>The AI agent uses this data to answer location and lifestyle questions from WhatsApp leads.</p>
+  </mat-card>
+</ng-template>

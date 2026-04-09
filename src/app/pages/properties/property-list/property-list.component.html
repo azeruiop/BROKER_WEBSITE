@@ -1,0 +1,191 @@
+<section class="page-head">
+  <div>
+    <h2 class="page-title">Properties</h2>
+    <p class="page-subtitle">Manage inventory and property catalog</p>
+  </div>
+  <div class="header-actions">
+    <button mat-stroked-button>
+      <lucide-icon [img]="icons.upload" [size]="16"></lucide-icon>
+      Import
+    </button>
+    <button mat-flat-button color="primary" routerLink="/properties/new">
+      <lucide-icon [img]="icons.add" [size]="16"></lucide-icon>
+      Add property
+    </button>
+  </div>
+</section>
+
+<section class="filters page-card">
+  <mat-form-field appearance="outline">
+    <mat-label>Search</mat-label>
+    <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Title or area" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Listing type</mat-label>
+    <mat-select [(ngModel)]="purposeFilter" (selectionChange)="applyFilters()">
+      <mat-option value="all">All</mat-option>
+      <mat-option value="buy">Buy</mat-option>
+      <mat-option value="rent">Rent</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select [(ngModel)]="activeFilter" (selectionChange)="applyFilters()">
+      <mat-option value="all">All</mat-option>
+      <mat-option value="active">Active</mat-option>
+      <mat-option value="inactive">Hidden</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="view-actions">
+    <button mat-stroked-button class="view-pill" (click)="viewMode = 'table'" [class.selected]="viewMode === 'table'">
+      <lucide-icon [img]="icons.table" [size]="16"></lucide-icon>
+      Table
+    </button>
+    <button mat-stroked-button class="view-pill" (click)="viewMode = 'grid'" [class.selected]="viewMode === 'grid'">
+      <lucide-icon [img]="icons.grid" [size]="16"></lucide-icon>
+      Grid
+    </button>
+  </div>
+</section>
+
+<p class="results-count">{{ filteredProperties.length }} properties found</p>
+
+<div class="table-wrapper page-card" *ngIf="viewMode === 'table'; else gridView">
+  <table mat-table [dataSource]="filteredProperties" class="prop-table" *ngIf="filteredProperties.length > 0; else noPropertiesTable">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colId" [size]="16"></lucide-icon> ID</span>
+      </th>
+      <td mat-cell *matCellDef="let row" class="cell-id">{{ row.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colProperty" [size]="16"></lucide-icon> Property</span>
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <div class="property-main">
+          <span class="table-thumb">
+            <lucide-icon [img]="icons.emptyProperty" [size]="18"></lucide-icon>
+          </span>
+          <div>
+            <strong>{{ row.title }}</strong>
+            <small>{{ row.purpose | titlecase }} · {{ row.area }}<span *ngIf="row.city">, {{ row.city }}</span></small>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="area">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colArea" [size]="16"></lucide-icon> Area</span>
+      </th>
+      <td mat-cell *matCellDef="let row">{{ row.area }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="purpose">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colType" [size]="16"></lucide-icon> Listing type</span>
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span class="type-chip">{{ row.purpose | titlecase }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="price_omr">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colPrice" [size]="16"></lucide-icon> Price</span>
+      </th>
+      <td mat-cell *matCellDef="let row" class="cell-price">{{ row.price_omr | number }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="is_active">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colStatus" [size]="16"></lucide-icon> Status</span>
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span class="status-badge" [ngClass]="row.is_active ? 'status-won' : 'status-lost'">
+          {{ row.is_active ? 'Active' : 'Hidden' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="th-inner"><lucide-icon [img]="icons.colActions" [size]="16"></lucide-icon> Actions</span>
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <div class="action-btns">
+          <button mat-icon-button [routerLink]="['/properties', row.id, 'edit']" aria-label="Edit property" class="action-edit">
+            <lucide-icon [img]="icons.edit" [size]="15"></lucide-icon>
+          </button>
+          <button mat-icon-button (click)="onDelete(row)" aria-label="Delete property" class="action-delete">
+            <lucide-icon [img]="icons.delete" [size]="15"></lucide-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <ng-template #noPropertiesTable>
+    <div class="empty-panel">
+      <lucide-icon [img]="icons.emptyProperty" [size]="20"></lucide-icon>
+      <h4>No properties match your filters</h4>
+      <p>Adjust filters or add a new property to your catalog.</p>
+      <button mat-stroked-button routerLink="/properties/new">Add property</button>
+    </div>
+  </ng-template>
+</div>
+
+<ng-template #gridView>
+  <section class="property-grid" *ngIf="filteredProperties.length > 0; else noPropertiesGrid">
+    <mat-card class="page-card property-tile" *ngFor="let property of filteredProperties">
+      <div class="tile-media">
+        <span class="tile-media-icon">🏠</span>
+        <span class="tile-purpose-badge">{{ property.purpose | titlecase }}</span>
+        <span class="tile-active-badge">
+          <span class="status-badge" [ngClass]="property.is_active ? 'status-won' : 'status-lost'">
+            {{ property.is_active ? 'Active' : 'Hidden' }}
+          </span>
+        </span>
+      </div>
+      <div class="tile-body">
+        <h3>{{ property.title }}</h3>
+        <p class="tile-area">{{ property.area }}<span *ngIf="property.city">, {{ property.city }}</span></p>
+        <p class="tile-price">
+          {{ property.price_omr | number }}
+          <span class="tile-price-unit">OMR</span>
+        </p>
+        <div class="tile-meta">
+          <span class="tile-meta-chip" *ngIf="property.bedrooms">{{ property.bedrooms }} bd</span>
+          <span class="tile-meta-chip" *ngIf="property.property_type">{{ property.property_type | titlecase }}</span>
+          <span class="tile-meta-chip" *ngIf="property.project_type">{{ property.project_type }}</span>
+          <span class="tile-meta-chip" *ngIf="property.foreign_allowed">Foreign OK</span>
+        </div>
+      </div>
+      <div class="tile-actions">
+        <button mat-stroked-button [routerLink]="['/properties', property.id, 'edit']">
+          <lucide-icon [img]="icons.edit" [size]="14"></lucide-icon>
+          Edit
+        </button>
+        <button mat-icon-button color="warn" (click)="onDelete(property)">
+          <lucide-icon [img]="icons.delete" [size]="15"></lucide-icon>
+        </button>
+      </div>
+    </mat-card>
+  </section>
+
+  <ng-template #noPropertiesGrid>
+    <mat-card class="page-card empty-panel">
+      <lucide-icon [img]="icons.grid" [size]="24"></lucide-icon>
+      <h4>No properties to display</h4>
+      <p>Create your first property to populate the grid view.</p>
+    </mat-card>
+  </ng-template>
+</ng-template>

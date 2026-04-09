@@ -1,0 +1,228 @@
+<section class="page-head">
+  <div>
+    <h2 class="page-title">Leads</h2>
+    <p class="page-subtitle">AI-qualified leads captured automatically via WhatsApp</p>
+  </div>
+  <div class="header-actions">
+    <button mat-stroked-button>
+      <lucide-icon [img]="icons.export" [size]="15"></lucide-icon>
+      Export
+    </button>
+    <button mat-flat-button color="primary">
+      <lucide-icon [img]="icons.addLead" [size]="15"></lucide-icon>
+      Add lead
+    </button>
+  </div>
+</section>
+
+<section class="filter-bar page-card">
+  <mat-form-field appearance="outline" class="search-field-filter">
+    <mat-label>Search leads</mat-label>
+    <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Name, phone or area…" />
+    <lucide-icon matSuffix [img]="icons.search" [size]="15"></lucide-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+      <mat-option value="all">All statuses</mat-option>
+      <mat-option value="new">New</mat-option>
+      <mat-option value="engaged">Engaged</mat-option>
+      <mat-option value="hot">Hot</mat-option>
+      <mat-option value="handed_off">Handed off</mat-option>
+      <mat-option value="closed">Closed</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Temperature</mat-label>
+    <mat-select [(ngModel)]="temperatureFilter" (selectionChange)="applyFilters()">
+      <mat-option value="all">All temperatures</mat-option>
+      <mat-option value="hot">🔥 Hot</mat-option>
+      <mat-option value="warm">🌤 Warm</mat-option>
+      <mat-option value="cold">🧊 Cold</mat-option>
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<section class="split-layout">
+  <!-- Lead list pane -->
+  <mat-card class="page-card list-pane">
+    <div class="list-header-row">
+      <h3 class="section-title">Lead Inbox</h3>
+      <span class="list-count">{{ filteredLeads.length }}</span>
+    </div>
+
+    <div *ngIf="filteredLeads.length === 0" class="empty-state">
+      <lucide-icon [img]="icons.emptyLead" [size]="20"></lucide-icon>
+      <p>No leads match your filters.</p>
+    </div>
+
+    <button
+      type="button"
+      *ngFor="let lead of filteredLeads"
+      class="lead-item"
+      [class.selected]="selectedLead?.phone === lead.phone"
+      (click)="selectLead(lead)"
+    >
+      <div class="lead-item-top">
+        <div class="lead-avatar" [style.background]="getAvatarColor(lead.name)">
+          {{ getInitials(lead.name) }}
+        </div>
+        <div class="lead-info">
+          <div class="lead-item-head">
+            <strong class="lead-name">{{ lead.name }}</strong>
+            <span class="temperature-badge" [ngClass]="'temp-' + lead.temperature">{{ lead.temperature }}</span>
+          </div>
+          <div class="lead-phone-row">
+            <a class="phone-chip" [href]="getWhatsAppUrl(lead.phone)" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">
+              <lucide-icon [img]="icons.whatsapp" [size]="12"></lucide-icon>
+              <span class="phone-value">{{ formatPhoneDisplay(lead.phone) }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="lead-business-line">{{ getLeadBusinessLine(lead) }}</p>
+      <p class="lead-preview">{{ getLeadPreviewText(lead) }}</p>
+
+      <div class="lead-chip-row">
+        <span class="meta-chip" *ngIf="lead.area">
+          <lucide-icon [img]="icons.emptyLead" [size]="11"></lucide-icon>
+          {{ lead.area }}
+        </span>
+        <span class="meta-chip" *ngIf="lead.budget">{{ lead.budget | number }} OMR</span>
+      </div>
+
+      <div class="lead-item-foot">
+        <span class="status-badge" [ngClass]="'status-' + lead.status">{{ lead.status }}</span>
+        <span class="last-activity">{{ getLastActivityText(lead.updated_at) }}</span>
+      </div>
+    </button>
+  </mat-card>
+
+  <!-- Detail pane -->
+  <mat-card class="page-card detail-pane" *ngIf="selectedLead as lead; else noLeadSelected">
+    <section class="lead-header-block">
+      <div class="lead-header-left">
+        <div class="lead-avatar-lg" [style.background]="getAvatarColor(lead.name)">
+          {{ getInitials(lead.name) }}
+        </div>
+        <div>
+          <h3 class="lead-title">{{ lead.name }}</h3>
+          <div class="lead-subtitle-row">
+            <a class="phone-chip" [href]="getWhatsAppUrl(lead.phone)" target="_blank" rel="noopener noreferrer">
+              <lucide-icon [img]="icons.whatsapp" [size]="13"></lucide-icon>
+              <span class="phone-value">{{ formatPhoneDisplay(lead.phone) }}</span>
+            </a>
+            <span class="lead-subtitle">{{ getLeadHeaderMeta(lead) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-actions">
+      <button mat-flat-button color="primary" [routerLink]="['/leads', lead.phone]">Open full profile</button>
+      <button mat-stroked-button>Assign</button>
+      <button mat-stroked-button>Mark contacted</button>
+      <button mat-icon-button [matMenuTriggerFor]="leadActionsMenu" aria-label="Lead actions">
+        <lucide-icon [img]="icons.menu" [size]="16"></lucide-icon>
+      </button>
+      <mat-menu #leadActionsMenu="matMenu">
+        <button mat-menu-item class="danger-item" (click)="onDelete(lead)">
+          <lucide-icon [img]="icons.delete" [size]="14"></lucide-icon>
+          Delete lead
+        </button>
+      </mat-menu>
+    </section>
+
+    <section class="qualification-section">
+      <h4 class="section-title summary-title">
+        <lucide-icon [img]="icons.summary" [size]="15"></lucide-icon>
+        AI Qualification Summary
+      </h4>
+
+      <table class="qual-table">
+        <tbody>
+          <tr>
+            <td class="qual-label">Purpose</td>
+            <td class="qual-value">{{ getLabel(lead.purpose) }}</td>
+            <td class="qual-label">Property type</td>
+            <td class="qual-value">{{ getLabel(lead.property_type) }}</td>
+          </tr>
+          <tr>
+            <td class="qual-label">Residency</td>
+            <td class="qual-value">{{ getLabel(lead.residency) }}</td>
+            <td class="qual-label">Temperature</td>
+            <td class="qual-value">
+              <span class="temperature-badge" [ngClass]="'temp-' + lead.temperature">{{ getLabel(lead.temperature) }}</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="qual-label">Preferred area</td>
+            <td class="qual-value" [class.qual-empty]="getAreaText(lead) === 'Not specified'">{{ getAreaDisplayText(lead) }}</td>
+            <td class="qual-label">Budget</td>
+            <td class="qual-value" [class.qual-empty]="getBudgetText(lead) === 'Not specified'">{{ getBudgetDisplayText(lead) }}</td>
+          </tr>
+          <tr>
+            <td class="qual-label">Timeline</td>
+            <td class="qual-value" [class.qual-empty]="getTimelineText(lead) === 'Unknown'">{{ getTimelineDisplayText(lead) }}</td>
+            <td class="qual-label">Intent score</td>
+            <td class="qual-value">{{ getIntentScore(lead) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="insight-card">
+        <h5>
+          <lucide-icon [img]="icons.assistant" [size]="11"></lucide-icon>
+          Agent Insight
+        </h5>
+        <p>{{ getNarrativeInsight(lead) }}</p>
+      </div>
+    </section>
+
+    <section class="conversation-card">
+      <div class="conversation-header">
+        <div>
+          <h4 class="section-title">Conversation History</h4>
+          <p>{{ getConversationCount() }} messages · Started {{ getConversationStartText() }}</p>
+        </div>
+        <div class="conversation-meta">
+          <lucide-icon [img]="icons.conversation" [size]="15"></lucide-icon>
+          <span>Last: {{ getConversationLastMessageText() }}</span>
+        </div>
+      </div>
+
+      <div #conversationScroll class="conversation-scroll" *ngIf="selectedConversation?.messages?.length; else noConversation">
+        <div
+          *ngFor="let message of selectedConversation?.messages"
+          class="chat-line"
+          [class.inbound]="message.role === 'user'"
+          [class.outbound]="message.role !== 'user'"
+        >
+          <div class="chat-meta">
+            <span class="chat-role">
+              <lucide-icon [img]="getMessageRoleIcon(message.role)" [size]="11"></lucide-icon>
+              {{ getMessageRoleLabel(message.role) }}
+            </span>
+            <small>{{ formatMessageTimestamp(message.created_at) }}</small>
+          </div>
+          <p>{{ message.content }}</p>
+        </div>
+      </div>
+
+      <ng-template #noConversation>
+        <p class="empty-state-inline">No conversation captured yet. New WhatsApp messages will appear here automatically.</p>
+      </ng-template>
+    </section>
+  </mat-card>
+</section>
+
+<ng-template #noLeadSelected>
+  <mat-card class="page-card detail-pane empty-panel">
+    <lucide-icon [img]="icons.emptyLead" [size]="28"></lucide-icon>
+    <h4>Select a lead to view their profile</h4>
+    <p>AI qualification summary, property preferences and conversation history will appear here.</p>
+  </mat-card>
+</ng-template>

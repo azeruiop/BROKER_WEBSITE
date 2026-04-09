@@ -1,0 +1,94 @@
+<section class="page-head">
+  <div>
+    <p class="breadcrumb">Leads / Lead Profile</p>
+    <h2 class="page-title">Lead Detail</h2>
+    <p class="page-subtitle">Edit qualification data and manage this lead's profile</p>
+  </div>
+  <button mat-stroked-button routerLink="/leads">
+    ← Back to leads
+  </button>
+</section>
+
+<mat-card class="page-card">
+  <div class="smart-summary">
+    <span class="agent-source-badge">
+      <span class="ai-live-dot"></span>
+      AI Summary
+    </span>
+    <p>
+      This lead is interested in properties around
+      <strong>{{ form.controls.area.value || 'Muscat' }}</strong>
+      and is currently tracked as
+      <strong>{{ form.controls.temperature.value || 'cold' }}</strong>.
+      Status: <strong>{{ form.controls.status.value || 'new' }}</strong>.
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+    <div class="form-section-label">Contact</div>
+
+    <mat-form-field>
+      <mat-label>Phone</mat-label>
+      <input matInput [value]="formatPhoneDisplay(form.controls.phone.value)" readonly />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <div class="form-section-label">Qualification</div>
+
+    <mat-form-field>
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="new">New</mat-option>
+        <mat-option value="engaged">Engaged</mat-option>
+        <mat-option value="hot">Hot</mat-option>
+        <mat-option value="handed_off">Handed off</mat-option>
+        <mat-option value="closed">Closed</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Temperature</mat-label>
+      <mat-select formControlName="temperature">
+        <mat-option value="cold">Cold</mat-option>
+        <mat-option value="warm">Warm</mat-option>
+        <mat-option value="hot">Hot</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Budget (OMR)</mat-label>
+      <input matInput type="number" formControlName="budget" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Area of interest</mat-label>
+      <input matInput formControlName="area" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Property ID</mat-label>
+      <input matInput type="number" formControlName="property_id" />
+    </mat-form-field>
+
+    <div class="form-section-label">Notes</div>
+
+    <mat-form-field class="w-100 full-width-field">
+      <mat-label>Message</mat-label>
+      <textarea matInput rows="3" formControlName="message"></textarea>
+    </mat-form-field>
+
+    <mat-form-field class="w-100 full-width-field">
+      <mat-label>Agent notes</mat-label>
+      <textarea matInput rows="4" formControlName="notes"></textarea>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-stroked-button type="button" routerLink="/leads">Cancel</button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Save changes</button>
+    </div>
+  </form>
+</mat-card>

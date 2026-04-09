@@ -1,0 +1,71 @@
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <lucide-icon [img]="icons.bot" [size]="17"></lucide-icon>
+      </div>
+      <div>
+        <p class="brand-title">PropAgent<span class="brand-ai">AI</span></p>
+        <p class="brand-subtitle">WhatsApp · Real Estate</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/" routerLinkActive="active-nav" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="nav-icon-wrap"><lucide-icon [img]="icons.dashboard" [size]="16"></lucide-icon></span>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/leads" routerLinkActive="active-nav">
+        <span class="nav-icon-wrap"><lucide-icon [img]="icons.leads" [size]="16"></lucide-icon></span>
+        <span>Leads</span>
+      </a>
+      <a routerLink="/properties" routerLinkActive="active-nav">
+        <span class="nav-icon-wrap"><lucide-icon [img]="icons.properties" [size]="16"></lucide-icon></span>
+        <span>Properties</span>
+      </a>
+      <a routerLink="/neighborhoods" routerLinkActive="active-nav">
+        <span class="nav-icon-wrap"><lucide-icon [img]="icons.neighborhoods" [size]="16"></lucide-icon></span>
+        <span>Neighborhoods</span>
+      </a>
+      <a routerLink="/" class="nav-disabled">
+        <span class="nav-icon-wrap"><lucide-icon [img]="icons.settings" [size]="16"></lucide-icon></span>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="agent-online-card">
+        <span class="ai-live-badge">
+          <span class="ai-live-dot"></span>
+          Agent Online
+        </span>
+        <p class="agent-online-hint">AI is handling WhatsApp conversations</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <p class="tenant-label">Al Noor Realty</p>
+        <h1>Manager Workspace</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button mat-icon-button class="notif-btn" aria-label="Notifications">
+          <lucide-icon [img]="icons.notifications" [size]="18"></lucide-icon>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="topbar-divider"></div>
+        <button mat-stroked-button class="user-btn">
+          <div class="user-avatar">M</div>
+          Manager
+        </button>
+      </div>
+    </header>
+
+    <section class="content-area">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

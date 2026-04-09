@@ -1,0 +1,220 @@
+<div class="agent-banner">
+  <div class="agent-banner-left">
+    <span class="ai-live-badge">
+      <span class="ai-live-dot"></span>
+      AI Agent Online
+    </span>
+    <span class="agent-banner-text">
+      WhatsApp AI agent is actively qualifying leads and answering property inquiries in real time
+    </span>
+  </div>
+  <span class="agent-banner-stat">{{ totalConversationMessages }} messages handled</span>
+</div>
+
+<section class="page-head">
+  <div>
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-subtitle">Real-time overview of leads, conversations and pipeline activity</p>
+  </div>
+
+  <mat-button-toggle-group [(value)]="period" aria-label="Select period" class="period-toggle">
+    <mat-button-toggle value="today">Today</mat-button-toggle>
+    <mat-button-toggle value="7days">7 days</mat-button-toggle>
+    <mat-button-toggle value="30days">30 days</mat-button-toggle>
+  </mat-button-toggle-group>
+</section>
+
+<section class="kpi-grid">
+  <mat-card class="page-card kpi-card kpi-blue">
+    <div class="kpi-header">
+      <p>New Leads</p>
+      <div class="kpi-icon-wrap kpi-icon-blue">
+        <lucide-icon [img]="kpis[0].icon" [size]="16"></lucide-icon>
+      </div>
+    </div>
+    <div class="kpi-value">{{ kpis[0].value }}</div>
+    <p class="kpi-footnote">Captured via WhatsApp</p>
+  </mat-card>
+
+  <mat-card class="page-card kpi-card kpi-red">
+    <div class="kpi-header">
+      <p>Hot Leads</p>
+      <div class="kpi-icon-wrap kpi-icon-red">
+        <lucide-icon [img]="kpis[1].icon" [size]="16"></lucide-icon>
+      </div>
+    </div>
+    <div class="kpi-value">{{ kpis[1].value }}</div>
+    <p class="kpi-footnote">Ready for follow-up</p>
+  </mat-card>
+
+  <mat-card class="page-card kpi-card kpi-green">
+    <div class="kpi-header">
+      <p>Conversations</p>
+      <div class="kpi-icon-wrap kpi-icon-green">
+        <lucide-icon [img]="kpis[2].icon" [size]="16"></lucide-icon>
+      </div>
+    </div>
+    <div class="kpi-value">{{ kpis[2].value }}</div>
+    <p class="kpi-footnote">AI-powered messages</p>
+  </mat-card>
+
+  <mat-card class="page-card kpi-card kpi-indigo">
+    <div class="kpi-header">
+      <p>Closed Leads</p>
+      <div class="kpi-icon-wrap kpi-icon-indigo">
+        <lucide-icon [img]="kpis[3].icon" [size]="16"></lucide-icon>
+      </div>
+    </div>
+    <div class="kpi-value">{{ kpis[3].value }}</div>
+    <p class="kpi-footnote">Converted to clients</p>
+  </mat-card>
+</section>
+
+<section class="two-col">
+  <mat-card class="page-card funnel-card">
+    <h3 class="section-title">Sales Funnel</h3>
+    <div class="funnel-list">
+      <div *ngFor="let step of funnelSteps; let i = index" class="funnel-row" [attr.data-step]="i">
+        <div class="funnel-row-head">
+          <span class="funnel-stage-name">{{ step.name }}</span>
+          <strong class="funnel-count">{{ step.count }}</strong>
+        </div>
+        <div class="funnel-track">
+          <div class="funnel-fill" [style.width.%]="100 - i * 14"></div>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <div class="right-col">
+    <mat-card class="page-card temp-card">
+      <h3 class="section-title">Lead Temperature</h3>
+      <div class="temperature-stack">
+        <div *ngFor="let stat of temperatureStats" class="temperature-row">
+          <div class="temp-label-group">
+            <span class="temp-dot" [ngClass]="'dot-' + stat.label.toLowerCase()"></span>
+            <span>{{ stat.label }}</span>
+          </div>
+          <span class="temperature-badge" [ngClass]="stat.className">{{ stat.value }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="page-card inventory-card">
+      <h3 class="section-title">Inventory</h3>
+      <div class="inventory-grid">
+        <div class="inventory-item">
+          <span class="inventory-count">{{ counts.properties }}</span>
+          <span class="inventory-label">Properties</span>
+        </div>
+        <div class="inventory-item">
+          <span class="inventory-count">{{ counts.neighborhoods }}</span>
+          <span class="inventory-label">Neighborhoods</span>
+        </div>
+        <div class="inventory-item">
+          <span class="inventory-count">{{ counts.leads }}</span>
+          <span class="inventory-label">Total Leads</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+</section>
+
+<section class="two-col">
+  <mat-card class="page-card table-card">
+    <div class="card-head-row">
+      <h3 class="section-title">Recent Leads</h3>
+      <a routerLink="/leads" class="view-all-link">View all →</a>
+    </div>
+    <table mat-table [dataSource]="recentLeads" class="w-100" *ngIf="recentLeads.length > 0; else noRecentLeads">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="lead-cell">
+            <div class="lead-initials">{{ row.name.charAt(0).toUpperCase() }}</div>
+            <a [routerLink]="['/leads', row.phone]" class="lead-link">{{ row.name }}</a>
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef>Phone</th>
+        <td mat-cell *matCellDef="let row" class="phone-cell">{{ row.phone }}</td>
+      </ng-container>
+      <ng-container matColumnDef="budget">
+        <th mat-header-cell *matHeaderCellDef>Budget</th>
+        <td mat-cell *matCellDef="let row">{{ row.budget ? (row.budget | number) + ' OMR' : '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="area">
+        <th mat-header-cell *matHeaderCellDef>Area</th>
+        <td mat-cell *matCellDef="let row">{{ row.area || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="status-badge" [ngClass]="'status-' + row.status">{{ row.status }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="lastMessage">
+        <th mat-header-cell *matHeaderCellDef>Last activity</th>
+        <td mat-cell *matCellDef="let row" class="muted-cell">{{ row.updated_at || '—' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="leadsTableColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: leadsTableColumns" class="lead-row"></tr>
+    </table>
+
+    <ng-template #noRecentLeads>
+      <div class="empty-panel">
+        <lucide-icon [img]="icons.inbox" [size]="24"></lucide-icon>
+        <h4>No leads yet</h4>
+        <p>When leads contact you on WhatsApp, they will appear here automatically.</p>
+      </div>
+    </ng-template>
+  </mat-card>
+
+  <mat-card class="page-card">
+    <div class="card-head-row">
+      <h3 class="section-title">Conversation Activity</h3>
+      <span class="conv-total-badge">{{ recentConversations.length }} active</span>
+    </div>
+    <ul class="timeline" *ngIf="recentConversations.length > 0; else noConversationActivity">
+      <li *ngFor="let item of recentConversations">
+        <span class="timeline-dot">
+          <lucide-icon [img]="icons.conversation" [size]="12"></lucide-icon>
+        </span>
+        <div class="timeline-content">
+          <span class="timeline-phone">{{ item.phone }}</span>
+          <small>{{ item.count }} messages</small>
+        </div>
+      </li>
+    </ul>
+
+    <ng-template #noConversationActivity>
+      <div class="empty-panel">
+        <lucide-icon [img]="icons.conversation" [size]="24"></lucide-icon>
+        <h4>No conversations yet</h4>
+        <p>Active WhatsApp conversations will appear here in real time.</p>
+      </div>
+    </ng-template>
+  </mat-card>
+</section>
+
+<section class="handoff-section">
+  <mat-card class="page-card">
+    <h3 class="section-title">Pipeline Summary</h3>
+    <div class="pipeline-stats">
+      <div class="pipeline-stat">
+        <span class="pipeline-label">Handed off to agent</span>
+        <strong class="pipeline-value">{{ funnelSteps[3].count }}</strong>
+      </div>
+      <div class="pipeline-stat">
+        <span class="pipeline-label">Deals closed</span>
+        <strong class="pipeline-value pipeline-green">{{ funnelSteps[4].count }}</strong>
+      </div>
+      <div class="pipeline-stat">
+        <span class="pipeline-label">Total messages handled by AI</span>
+        <strong class="pipeline-value">{{ totalConversationMessages }}</strong>
+      </div>
+    </div>
+  </mat-card>
+</section>
